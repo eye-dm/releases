@@ -1,0 +1,187 @@
+name: build
+
+# The eye-dm source is private (eye-dm/eye-dm); Actions is only free in public repos, so the tests and
+# releases run here. The source is checked out with a read-only deploy key (SOURCE_DEPLOY_KEY secret).
+# No pull_request trigger: secrets must never reach code from forks.
+on:
+  schedule:
+    - cron: '*/15 * * * *' # picks up new commits on the source's main branch
+  workflow_dispatch: # run now: `gh workflow run build -R eye-dm/releases`
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read # gh cache list
+
+jobs:
+  # Is there a commit on the source's main that hasn't been released yet? Also picks the next version.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.s.outputs.sha }}
+      version: ${{ steps.s.outputs.version }}
+      build: ${{ steps.s.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eye-dm/eye-dm
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          path: src
+      - id: s
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git -C src rev-parse HEAD)
+          body=$(gh release view -R ${{ github.repository }} --json body --jq .body 2>/dev/null || true)
+          last=$(gh release view -R ${{ github.repository }} --json tagName --jq .tagName 2>/dev/null || echo v0.1.0)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=0.1.$(( ${last##*.} + 1 ))" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "$sha" <<<"$body"; then
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "$sha is already released"
+          elif gh cache list -R ${{ github.repository }} --key "tried-$sha" --json key --jq '.[].key' | grep -q .; then
+            # The schedule tries each commit once; a failed one is retried with workflow_dispatch.
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "$sha was already tried"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+          mkdir -p tried && echo "$sha" > tried/sha
+      - uses: actions/cache/save@v4
+        if: steps.s.outputs.build == 'true' && github.event_name == 'schedule'
+        with:
+          path: tried
+          key: tried-${{ steps.s.outputs.sha }}
+
+  test:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # Intel Macs: GitHub's Apple-silicon pool repeatedly had no free runner ("not acquired by Runner").
+        os: [macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eye-dm/eye-dm
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+      - name: Browser helper and video tools (the app's build checks they are there)
+        run: |
+          node app/scripts/build-host.mjs --debug
+          node app/scripts/fetch-tools.mjs
+      - name: Engine and app tests (same suite on both systems)
+        run: cargo test --workspace -- --nocapture
+      - name: Browser integration end to end (helper starts the app, download with the browser's cookie)
+        run: |
+          cargo build --workspace
+          python tests/host_e2e.py target/debug
+          python tests/refresh_e2e.py target/debug
+
+  release:
+    needs: [check, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            args: --target aarch64-apple-darwin
+          - os: macos-15-intel
+            args: --target x86_64-apple-darwin
+          - os: windows-latest
+            args: ''
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      # One Mac architecture is always cross-built: let curl link macOS's own libcurl (it has both architectures).
+      PKG_CONFIG_ALLOW_CROSS: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eye-dm/eye-dm
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ startsWith(matrix.os, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+      - name: Set the version (one more than the last release)
+        shell: bash
+        run: |
+          node -e "const f='app/src-tauri/tauri.conf.json',c=JSON.parse(require('fs').readFileSync(f));c.version=process.env.VERSION;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+      - run: npm ci
+        working-directory: app
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Signs the update files; installed copies only accept updates signed with this key (public half in tauri.conf.json).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: app
+          uploadUpdaterJson: true # latest.json, which installed copies check for a newer version
+          owner: eye-dm
+          repo: releases
+          releaseCommitish: main
+          tagName: v__VERSION__
+          releaseName: eye-dm v__VERSION__
+          releaseBody: |
+            Download for your computer:
+            - **Windows**: `eye-dm_${{ env.VERSION }}_x64-setup.exe` (or the `.msi`)
+            - **Mac with Apple silicon (M1 and later)**: `eye-dm_${{ env.VERSION }}_aarch64.dmg`
+            - **Intel Mac**: `eye-dm_${{ env.VERSION }}_x64.dmg`
+
+            Already have eye-dm? It finds this version by itself and offers to install it.
+
+            Not yet signed: on Windows choose "More info" › "Run anyway" if SmartScreen warns; on a Mac, right-click the app and choose Open the first time.
+
+            Built from ${{ needs.check.outputs.sha }}
+          releaseDraft: false
+          args: ${{ matrix.args }}
+
+  # What installed copies read to find this release: it must list this version for Windows and both Macs, signed.
+  update-feed:
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: latest.json lists this version for every platform, with signatures
+        env:
+          WANT: ${{ needs.check.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          # Each build job rewrites latest.json; GitHub's storage can briefly answer "not found" right after.
+          url = f"https://github.com/eye-dm/releases/releases/download/v{os.environ['WANT']}/latest.json"
+          for attempt in range(12):
+              try:
+                  d = json.load(urllib.request.urlopen(url, timeout=30))
+                  break
+              except Exception as e:
+                  print("not readable yet:", e)
+                  time.sleep(15)
+          else:
+              raise SystemExit("latest.json never became readable")
+          assert d["version"].lstrip("v") == os.environ["WANT"], d["version"]
+          for p in ("windows-x86_64", "darwin-aarch64", "darwin-x86_64"):
+              entries = [e for k, e in d["platforms"].items() if k == p or k.startswith(p + "-")]
+              assert entries and all(e["signature"] and e["url"].startswith("https://") for e in entries), (p, d["platforms"])
+          print("ok:", sorted(d["platforms"]))
+          PY
