@@ -24,6 +24,7 @@ jobs:
       sha: ${{ steps.s.outputs.sha }}
       version: ${{ steps.s.outputs.version }}
       build: ${{ steps.s.outputs.build }}
+      notes: ${{ steps.s.outputs.notes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,6 +51,10 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
           mkdir -p tried && echo "$sha" > tried/sha
+          # Release notes: the "Next release" section of CHANGELOG.md (update-feed renames it once released).
+          notes=$(gh api repos/${{ github.repository }}/contents/CHANGELOG.md -H "Accept: application/vnd.github.raw" 2>/dev/null \
+            | awk '/^## /{on=($0=="## Next release"); next} on' | sed '/./,$!d')
+          { echo "notes<<NOTES_EOF"; [ -n "$notes" ] && printf "What's new:\n%s\n" "$notes"; echo "NOTES_EOF"; } >> "$GITHUB_OUTPUT"
       - uses: actions/cache/save@v4
         if: steps.s.outputs.build == 'true' && github.event_name == 'schedule'
         with:
@@ -144,6 +149,8 @@ jobs:
           tagName: v__VERSION__
           releaseName: eye-dm v__VERSION__
           releaseBody: |
+            ${{ needs.check.outputs.notes }}
+
             Download for your computer:
             - **Windows**: `eye-dm_${{ env.VERSION }}_x64-setup.exe` (or the `.msi`)
             - **Mac with Apple silicon (M1 and later)**: `eye-dm_${{ env.VERSION }}_aarch64.dmg`
@@ -185,3 +192,15 @@ jobs:
               assert entries and all(e["signature"] and e["url"].startswith("https://") for e in entries), (p, d["platforms"])
           print("ok:", sorted(d["platforms"]))
           PY
+
+      # The released "Next release" notes become this version's entry, under a fresh empty "Next release".
+      - uses: actions/checkout@v7
+      - name: Date this version in CHANGELOG.md
+        env:
+          WANT: ${{ needs.check.outputs.version }}
+        run: |
+          grep -q '^## Next release$' CHANGELOG.md || exit 0
+          sed -i "s/^## Next release$/## Next release\n\n## v$WANT ($(date -u +%F))/" CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Changelog: v$WANT" && git push

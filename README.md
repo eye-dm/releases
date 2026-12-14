@@ -31,7 +31,7 @@ This repository hosts eye-dm's **installers, release notes and issue tracker**. 
 | Intel Mac | `eye-dm_<version>_x64.dmg` |
 | Windows 10 / 11 (64-bit) | `eye-dm_<version>_x64-setup.exe` (or the `.msi`) |
 
-Get them from the **[latest release](https://github.com/eye-dm/releases/releases/latest)**, or let **[eye-dm.github.io](https://eye-dm.github.io)** pick the right one for your computer.
+Get them from the **[latest release](https://github.com/eye-dm/releases/releases/latest)**, or let **[eye-dm.github.io](https://eye-dm.github.io)** pick the right one for your computer. See what changed in each version in the **[changelog](CHANGELOG.md)**.
 
 Not sure which Mac you have? Open the Apple menu › **About This Mac**: "Chip: Apple M…" means Apple silicon, "Processor: … Intel" means Intel.
 

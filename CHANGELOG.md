@@ -1,0 +1,52 @@
+# Changelog
+
+What changed in each version of eye-dm, newest first. eye-dm updates itself: it offers each new version when it starts and every few hours.
+
+## Next release
+
+- **Expired links:** when a server sends a web page (an error or sign-in page) instead of the file, eye-dm now stops with a clear message instead of saving that page as your file and marking it complete. Use Refresh Download Address to give it a working link.
+- **Options:** setting Retries to 0 now keeps 0 (it used to save 5).
+- **Saved cookies:** a long cookie that the system's password store only partly accepts is no longer kept cut short.
+- **Browser extension:** it no longer slowly gathers memory from remembered link clicks.
+
+## v0.1.30 (2026-12-14)
+
+- **Windows:** sites using Let's Encrypt's short-lived certificates (some file hosts) failed with "SSL peer certificate or SSH remote key was not OK". They now download. A certificate that has actually been revoked is still refused.
+- **Browser extension:** if you took longer than 30 seconds to decide in the File Info window, Chrome, Edge and Brave could finish the download themselves too, so you got it twice. The browser now waits for your answer.
+
+## v0.1.29 (2026-12-12)
+
+- **Updates:** downloads that were running when eye-dm updated itself now continue after the restart, and so do running queues. Downloads cut off by a crash continue too.
+- **Browser hand-off:** leaving the File Info window open for 10 minutes no longer risks losing the download or getting it twice; the browser keeps it.
+- **Browser extension:** a failed update of the extension's files can no longer leave it broken. Two browsers starting at once both show as connected. The video count on the toolbar no longer misses streams.
+
+## v0.1.28 (2026-12-12)
+
+- **Big lists:** selecting downloads is instant with thousands in the list (it took over half a second per click with 5,000).
+- **Windows:** clicking a menu item twice quickly no longer tries to open the same window twice.
+- **Downloads:** a file that changes on the server partway through now stops with a clear message instead of mixing old and new parts.
+- **Speed limit:** low limits now hold (they used to bottom out near 128 KB/s).
+- **Settings:** Options, Scheduler and Site Grabber show an error and keep your changes if saving fails.
+- **Private windows:** downloads from private windows and Firefox containers use that window's sign-in, not your normal one.
+- Category names containing "/" work, and saving to the root of a drive (C:\) works.
+
+## v0.1.27 (2026-12-12)
+
+- **Tidier folders:** unfinished downloads now live in eye-dm's own Temp folder, so your download folders only show finished files. Downloads started earlier finish where they are.
+- **Windows:** files named like CON or NUL, or with ":" or a trailing dot, are renamed to something Windows accepts.
+- **Queues:** schedules stay right across daylight-saving changes; sync queues no longer download the same video again and again.
+- **Video:** stopping a video download also stops its converter; a broken video-downloader update is rejected and the working one kept.
+- Fewer double adds from double-clicks, and Delete or Enter no longer act on the list behind an open dialog.
+
+## v0.1.26 (2026-12-12)
+
+- **Your list is safer:** saving the download list can no longer corrupt it (which could empty the list on the next start).
+- **Failing links** stop after their retries instead of retrying forever.
+- **Same file names:** two downloads with the same name no longer share or delete each other's partial data.
+- **Windows:** long cookies (common on file hosts) are stored properly, so sign-in-only downloads keep working.
+- **Browser hand-off:** the browser holds its own download until eye-dm (or you, in File Info) decides, so nothing is lost.
+
+## v0.1.25 (2026-12-12)
+
+- **Windows:** windows no longer open blank (white).
+- A hidden sidebar can be shown again from the toolbar.
