@@ -203,4 +203,4 @@ jobs:
           sed -i "s/^## Next release$/## Next release\n\n## v$WANT ($(date -u +%F))/" CHANGELOG.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Changelog: v$WANT" && git push
+          git commit -am "Changelog: v$WANT" && git pull --rebase && git push

@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.31 (2026-12-14)
+
 - **Expired links:** when a server sends a web page (an error or sign-in page) instead of the file, eye-dm now stops with a clear message instead of saving that page as your file and marking it complete. Use Refresh Download Address to give it a working link.
 - **Options:** setting Retries to 0 now keeps 0 (it used to save 5).
 - **Saved cookies:** a long cookie that the system's password store only partly accepts is no longer kept cut short.
