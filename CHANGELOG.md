@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.33 (2026-12-20)
+
 - **Refresh Download Address:** choosing Refresh for another download while the window is open now switches the window to that download. Before, the link you clicked could go to the first one.
 
 ## v0.1.32 (2026-12-20)
