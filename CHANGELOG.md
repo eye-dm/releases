@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Refresh Download Address:** choosing Refresh for another download while the window is open now switches the window to that download. Before, the link you clicked could go to the first one.
+
 ## v0.1.32 (2026-12-20)
 
 - **Refresh Download Address:** now opens the page the file came from in your browser, like IDM. Click the download link there and eye-dm continues where it stopped. An Open Download Page button reopens it if you closed the tab.
