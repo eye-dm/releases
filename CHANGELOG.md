@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Refresh Download Address:** now opens the page the file came from in your browser, like IDM. Click the download link there and eye-dm continues where it stopped. An Open Download Page button reopens it if you closed the tab.
+
 ## v0.1.31 (2026-12-14)
 
 - **Expired links:** when a server sends a web page (an error or sign-in page) instead of the file, eye-dm now stops with a clear message instead of saving that page as your file and marking it complete. Use Refresh Download Address to give it a working link.
