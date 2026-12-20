@@ -95,6 +95,7 @@ jobs:
           cargo build --workspace
           python tests/host_e2e.py target/debug
           python tests/refresh_e2e.py target/debug
+          python tests/hash_e2e.py target/debug
 
   release:
     needs: [check, test]
