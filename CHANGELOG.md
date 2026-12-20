@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.34 (2026-12-20)
+
 - **No mixed files:** whenever a download continues (after a pause, a crash, an update or Refresh Download Address), eye-dm first re-downloads a few KB it already has and compares them. Before it calls a file complete, it also checks with the server every place where pieces from different connections meet. If anything differs, it never saves a mixed file: a wrong new link is refused and your partial download is kept, and a file that changed on the server is downloaded again from the start.
 - **Refresh Download Address:** a new link for the same file from another server now continues the download instead of starting over.
 
