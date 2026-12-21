@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.36 (2026-12-21)
+
 - **Mac:** the "eye-dm" label from the menu bar icon no longer stays stuck on screen.
 
 ## v0.1.35 (2026-12-20)
