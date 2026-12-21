@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Mac:** the "eye-dm" label from the menu bar icon no longer stays stuck on screen.
+
 ## v0.1.35 (2026-12-20)
 
 - **Hash checks:** paste the SHA-256 or MD5 a site lists (in the File Info window or a download's Properties) and eye-dm checks the finished file, showing Verified or Damaged in the list. Servers that send a hash of the file get checked automatically. Properties also has Copy SHA-256 for comparing by hand.
