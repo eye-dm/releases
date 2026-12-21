@@ -4,6 +4,10 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Turn off when done:** a download's progress window has "Turn off the computer (Mac) when done". It waits for the last ticked download to complete, with a 30-second warning you can cancel.
+- **Fewer Mac prompts:** deleting a file no longer asks to control Finder. Options › General shows whether Full Disk Access is on and opens the right System Settings page, so macOS stops asking about each folder and drive.
+- **More reliable starts:** a connection dropped right as a download starts is retried instead of failing the download.
+
 ## v0.1.36 (2026-12-21)
 
 - **Mac:** the "eye-dm" label from the menu bar icon no longer stays stuck on screen.
