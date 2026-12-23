@@ -15,6 +15,7 @@ concurrency:
 permissions:
   contents: write
   actions: read # gh cache list
+  issues: write # closes the released version's issues
 
 jobs:
   # Is there a commit on the source's main that hasn't been released yet? Also picks the next version.
@@ -205,3 +206,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Changelog: v$WANT" && git pull --rebase && git push
+
+      # Issues filed under the milestone "vX.Y.Z" close when that version ships.
+      - name: Close this version's issues and milestone
+        env:
+          WANT: ${{ needs.check.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=$GITHUB_REPOSITORY
+          m=$(gh api "repos/$R/milestones?state=open&per_page=100" --jq ".[] | select(.title==\"v$WANT\") | .number")
+          [ -n "$m" ] || exit 0
+          for n in $(gh api "repos/$R/issues?milestone=$m&state=open&per_page=100" --jq '.[].number'); do
+            gh issue comment "$n" -R "$R" -b "Fixed in [v$WANT](https://github.com/$R/releases/tag/v$WANT)."
+            gh issue close "$n" -R "$R" --reason completed
+          done
+          gh api -X PATCH "repos/$R/milestones/$m" -f state=closed -f due_on="$(date -u +%FT23:59:59Z)" -f description="Released $(date -u +%F)" >/dev/null
