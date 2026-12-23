@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.38 (2026-12-23)
+
 - **Pause works everywhere:** Pause now holds a queued download that was waiting to retry (it used to start again by itself), and pausing while a slow server is still answering takes effect right away instead of after up to 30 seconds.
 
 ## v0.1.37 (2026-12-21)
