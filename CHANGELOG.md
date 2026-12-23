@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Mac:** deleting downloads no longer asks for your login keychain password over and over. The browser cookies eye-dm keeps for each download now live in its own data folder, readable only by you, instead of the Keychain (which asked again after every update).
+
 ## v0.1.38 (2026-12-23)
 
 - **Pause works everywhere:** Pause now holds a queued download that was waiting to retry (it used to start again by itself), and pausing while a slow server is still answering takes effect right away instead of after up to 30 seconds.
