@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Pause works everywhere:** Pause now holds a queued download that was waiting to retry (it used to start again by itself), and pausing while a slow server is still answering takes effect right away instead of after up to 30 seconds.
+
 ## v0.1.37 (2026-12-21)
 
 - **Turn off when done:** a download's progress window has "Turn off the computer (Mac) when done". It waits for the last ticked download to complete, with a 30-second warning you can cancel.
