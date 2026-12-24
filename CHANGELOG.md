@@ -4,6 +4,10 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Downloads to another drive:** if copying the finished file to an external or network drive fails partway (disk full, drive unplugged), no cut-short file is left under the real name any more. The download stays resumable and the next try saves under the right name.
+- **Video cleanup:** deleting an unfinished video also removes the finished video part waiting in eye-dm's Temp folder (often hundreds of MB), and no longer touches the files of another video whose title starts the same way.
+- **Streams:** an HLS or DASH video piece that comes back as a web page (an expired link) now fails the download instead of being saved as part of the video.
+
 ## v0.1.40 (2026-12-23)
 
 - **Seedr and other on-the-fly zips:** resuming no longer throws the download away with "the file changed on the server". These sites write the current time into a few bytes of the zip on every request; eye-dm now tells that apart from a real new version of the file, which is still refused.
