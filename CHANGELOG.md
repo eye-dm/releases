@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Error reports (optional, off by default):** turn on "Send error reports to help fix bugs" in Options > General and eye-dm sends the error when a download fails because of eye-dm, or when it crashes, with the eye-dm version, system and processor type. Web addresses, file and folder names are removed first, and no IP address or location is kept. "Show Reports Waiting to Be Sent" shows exactly what would go.
+
 ## v0.1.41 (2026-12-24)
 
 - **Downloads to another drive:** if copying the finished file to an external or network drive fails partway (disk full, drive unplugged), no cut-short file is left under the real name any more. The download stays resumable and the next try saves under the right name.
