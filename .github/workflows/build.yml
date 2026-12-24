@@ -8,8 +8,10 @@ on:
     - cron: '*/15 * * * *' # picks up new commits on the source's main branch
   workflow_dispatch: # run now: `gh workflow run build -R eye-dm/releases`
 
+# One build at a time. Scheduled runs get a group of their own: in the shared group a newly queued
+# scheduled run cancelled a waiting rerun of a failed release job. They skip themselves instead (see check).
 concurrency:
-  group: build
+  group: ${{ github.event_name == 'schedule' && format('poll-{0}', github.run_id) || 'build' }}
   cancel-in-progress: false
 
 permissions:
@@ -21,6 +23,7 @@ jobs:
   # Is there a commit on the source's main that hasn't been released yet? Also picks the next version.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 120 # a scheduled build stuck waiting for a runner doesn't hold a manual one forever
     outputs:
       sha: ${{ steps.s.outputs.sha }}
       version: ${{ steps.s.outputs.version }}
@@ -36,12 +39,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Other runs of this workflow still queued or running (reruns of failed jobs included); $1 narrows to one trigger.
+          others() {
+            gh run list -R ${{ github.repository }} --workflow build --limit 30 --json databaseId,status,event \
+              --jq "[.[] | select(.databaseId != ${{ github.run_id }} and (\"$1\" == \"\" or .event == \"$1\")
+                and (.status | IN(\"queued\",\"in_progress\",\"waiting\",\"pending\",\"requested\")))] | length"
+          }
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(others)" != 0 ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "another build is running; the next scheduled run looks again"; exit 0
+          fi
+          # A manual run waits for a scheduled one that may be releasing this very commit (other manual runs
+          # already queue behind it through the concurrency group, so waiting on those would deadlock).
+          waited=false
+          while [ "$(others schedule)" != 0 ]; do waited=true; echo "waiting for the scheduled build"; sleep 30; done
           sha=$(git -C src rev-parse HEAD)
           body=$(gh release view -R ${{ github.repository }} --json body --jq .body 2>/dev/null || true)
           last=$(gh release view -R ${{ github.repository }} --json tagName --jq .tagName 2>/dev/null || echo v0.1.0)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "version=0.1.$(( ${last##*.} + 1 ))" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+          if [ "${{ github.event_name }}" = workflow_dispatch ] && $waited && grep -q "$sha" <<<"$body"; then
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "the build that just finished already released $sha"
+          elif [ "${{ github.event_name }}" = workflow_dispatch ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           elif grep -q "$sha" <<<"$body"; then
             echo "build=false" >> "$GITHUB_OUTPUT"; echo "$sha is already released"
