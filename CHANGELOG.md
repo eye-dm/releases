@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.41 (2026-12-24)
+
 - **Downloads to another drive:** if copying the finished file to an external or network drive fails partway (disk full, drive unplugged), no cut-short file is left under the real name any more. The download stays resumable and the next try saves under the right name.
 - **Video cleanup:** deleting an unfinished video also removes the finished video part waiting in eye-dm's Temp folder (often hundreds of MB), and no longer touches the files of another video whose title starts the same way.
 - **Streams:** an HLS or DASH video piece that comes back as a web page (an expired link) now fails the download instead of being saved as part of the video.
