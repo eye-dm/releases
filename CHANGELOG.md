@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.43 (2026-12-27)
+
 - **A download never starts over from 0 on its own:** resuming used to throw away what was already downloaded when a link had expired (the server sent a web page), when the server wouldn't continue right then (busy, or limiting downloads, as Pixeldrain does), when it reported another size, or when its file date or tag changed although the file was the same. Now a same-size file continues, with the bytes checked where pieces meet, and in every other case the downloaded part is kept and eye-dm asks: Refresh Download Address (opens the page it came from), Start Over, or Later.
 - **The final check no longer deletes a finished-but-mismatched download:** if the pieces don't match at the end, the data is kept and eye-dm asks what to do, instead of deleting it all.
 - **Changing an unfinished download's folder keeps its progress:** the part already downloaded moves along instead of the download starting over.
