@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+## v0.1.44 (2026-12-31)
+
 - **Faster category in Download File Info:** the category and folder (Compressed, Video, ...) are picked from the address right away instead of after the server answers. Start Download no longer waits either, and the server names the file when it was started before answering.
 
 ## v0.1.43 (2026-12-27)
