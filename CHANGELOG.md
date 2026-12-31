@@ -4,6 +4,8 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Faster category in Download File Info:** the category and folder (Compressed, Video, ...) are picked from the address right away instead of after the server answers. Start Download no longer waits either, and the server names the file when it was started before answering.
+
 ## v0.1.43 (2026-12-27)
 
 - **A download never starts over from 0 on its own:** resuming used to throw away what was already downloaded when a link had expired (the server sent a web page), when the server wouldn't continue right then (busy, or limiting downloads, as Pixeldrain does), when it reported another size, or when its file date or tag changed although the file was the same. Now a same-size file continues, with the bytes checked where pieces meet, and in every other case the downloaded part is kept and eye-dm asks: Refresh Download Address (opens the page it came from), Start Over, or Later.
