@@ -4,6 +4,10 @@ What changed in each version of eye-dm, newest first. eye-dm updates itself: it 
 
 ## Next release
 
+- **Videos from public Telegram channels:** paste a post link (like t.me/channel/123) into Add URL, or right-click it and choose Download video with eye-dm, to pick a quality and download it. Private chats, invite links and posts without a video get a clear message instead.
+- **Telegram downloads stay in the browser:** the extension no longer takes downloads from Telegram (web.telegram.org, t.me and its other addresses). Those files only exist inside Telegram's own page, so eye-dm could never fetch them.
+- **Sites that don't describe their video now offer Best available:** the quality picker used to say there was nothing to download when a site listed a file without its resolution.
+
 ## v0.1.44 (2026-12-31)
 
 - **Faster category in Download File Info:** the category and folder (Compressed, Video, ...) are picked from the address right away instead of after the server answers. Start Download no longer waits either, and the server names the file when it was started before answering.
